@@ -42,8 +42,59 @@ This project demonstrates a **Task Module** where users can append multiple task
 	php artisan serve
 	```
 
-6. **Hit the batch endpoint**
-	Send a `POST /api/tasks/batch` request with the JSON payload described in the [API docs](docs/api/task-module.yaml). The response includes the inserted records plus a `duration_ms` metric.
+6. **Try the API**
+	 Use the endpoints below (or import the [OpenAPI spec](docs/api/task-module.yaml)) to exercise the module.
+
+## API quick reference
+
+All routes are prefixed with `/api` and expect / return JSON.
+
+| Purpose | Method & Path | Notes |
+| --- | --- | --- |
+| List tasks | `GET /api/tasks` | Supports query params `?status=pending&only_completed=false&per_page=15` |
+| Create task | `POST /api/tasks` | Validates a single task payload |
+| Show task | `GET /api/tasks/{id}` | Returns one task with assignee info |
+| Update task | `PATCH /api/tasks/{id}` | Partial updates; auto-stamps `completed_at` when status becomes `completed` |
+| Delete task | `DELETE /api/tasks/{id}` | Removes the record |
+| Batch create | `POST /api/tasks/batch` | Inserts up to 50 tasks in one go and reports `duration_ms` |
+
+### Sample payloads
+
+**Create or update one task**
+
+```json
+{
+	"title": "Draft product spec",
+	"description": "Outline requirements for v2",
+	"due_date": "2025-10-05",
+	"priority": 1,
+	"status": "pending",
+	"user_id": 1
+}
+```
+
+**Batch create multiple tasks**
+
+```json
+{
+	"tasks": [
+		{
+			"title": "Write release notes",
+			"description": "Summarize sprint highlights",
+			"due_date": "2025-10-03",
+			"status": "pending",
+			"priority": 2,
+			"user_id": 1
+		},
+		{
+			"title": "QA regression",
+			"status": "in_progress",
+			"priority": 3,
+			"user_id": 3
+		}
+	]
+}
+```
 
 ## Module architecture
 
